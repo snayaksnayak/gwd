@@ -44,7 +44,7 @@ procedure ::= "fdef" funcname "(" {(primtype | typename) varname ","} ")" nl
 
 primvardecl ::= primtype varname nl
 
-statement ::= "print" (chararr_accessor_lval | accessor | strlit ) nl
+statement ::= "print" (chararr_accessor_lval | accessor_lval | strlit ) nl
             | "input" accessor_lval nl
             | accessor_lval "=" expression nl
             | "poly" must_accessor_lval "=" rec_accessor_lval nl
@@ -93,10 +93,10 @@ unary ::= plus | minus | primary
 plus ::= "+" primary
 minus ::= "-" primary
 
-primary ::= intlit | charlit | accessor
-          | accessor_lval ".." mccall
-          | must_accessor_lval "::" pcall
+primary ::= intlit | charlit | accessor_lval
           | fcall | "(" expression ")"
+          | rec_accessor_lval ".." mccall
+          | must_accessor_lval "::" pcall
 
 accessor_lval ::= varname {member}
 member ::= "." varname

@@ -14,32 +14,32 @@ void c_emit_header(char* text)
 {
     //go on appending to header_buffer
     cur_header_len += snprintf(header_buffer + cur_header_len,
-                            sizeof(header_buffer) - cur_header_len, text);
+                            sizeof(header_buffer) - cur_header_len, "%s", text);
 }
 
 void c_emit_header_line(char* text)
 {
     //go on appending to header_buffer
     cur_header_len += snprintf(header_buffer + cur_header_len,
-                            sizeof(header_buffer) - cur_header_len, text);
+                            sizeof(header_buffer) - cur_header_len, "%s", text);
     cur_header_len += snprintf(header_buffer + cur_header_len,
-                            sizeof(header_buffer) - cur_header_len, "\n");
+                            sizeof(header_buffer) - cur_header_len, "%s", "\n");
 }
 
 void c_emit_code(char* text)
 {
     //go on appending to code_buffer
     cur_code_len += snprintf(code_buffer + cur_code_len,
-                            sizeof(code_buffer) - cur_code_len, text);
+                            sizeof(code_buffer) - cur_code_len, "%s", text);
 }
 
 void c_emit_code_line(char* text)
 {
     //go on appending to code_buffer
     cur_code_len += snprintf(code_buffer + cur_code_len,
-                            sizeof(code_buffer) - cur_code_len, text);
+                            sizeof(code_buffer) - cur_code_len, "%s", text);
     cur_code_len += snprintf(code_buffer + cur_code_len,
-                            sizeof(code_buffer) - cur_code_len, "\n");
+                            sizeof(code_buffer) - cur_code_len, "%s", "\n");
 }
 
 void c_emit_outfile(char* outfile)
@@ -70,9 +70,9 @@ void ir_emit_code_line(char* text)
 {
     //go on appending to ir_buffer
     cur_ir_len += snprintf(ir_buffer + cur_ir_len,
-                            sizeof(ir_buffer) - cur_ir_len, text);
+                            sizeof(ir_buffer) - cur_ir_len, "%s", text);
     cur_ir_len += snprintf(ir_buffer + cur_ir_len,
-                            sizeof(ir_buffer) - cur_ir_len, "\n");
+                            sizeof(ir_buffer) - cur_ir_len, "%s", "\n");
     if(DEBUG)
     {
         printf("%s\n", text);

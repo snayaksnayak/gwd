@@ -677,7 +677,7 @@ void pointer_type_declaration(int type_index)
     //consume ptr val type
     if(check_cur_token(INT)
     || check_cur_token(CHAR)
-    || check_cur_token(IDENT))
+    || check_cur_token(IDENT)) //don't check if value datatype exists.
     {
         consume_cur_token(); // consumes ptr val type
     }
@@ -723,7 +723,7 @@ void array_type_declaration(int type_index)
     //consume member type
     if(check_cur_token(INT)
     || check_cur_token(CHAR)
-    || check_cur_token(IDENT))
+    || check_cur_token(IDENT) && types_contains(cur_token.text))
     {
         consume_cur_token(); // consumes member type
     }
@@ -883,7 +883,7 @@ void rec_ref_var_declaration(int type_index)
     //consume ptr val type
     if(check_cur_token(INT)
     || check_cur_token(CHAR)
-    || check_cur_token(IDENT))
+    || check_cur_token(IDENT)) //don't check whether value datatype exists, similar to type declaration for pointers.
     {
         consume_cur_token(); // consumes ptr val type
     }
@@ -1300,7 +1300,7 @@ void rec_can_declaration(int type_index)
         //consume datatype
         if(check_cur_token(INT)
         || check_cur_token(CHAR)
-        || check_cur_token(IDENT))
+        || check_cur_token(IDENT) && types_contains(cur_token.text))
         {
             consume_cur_token(); // consumes type
         }
@@ -1433,7 +1433,7 @@ void rec_can_procedure(int type_index)
     //and there will be no chance of accidental match
     //and we don't need to check for match as well.
 
-    //check must function name declaration
+    //check can function name declaration
     if(!funcs_contains(mangled_cfunc.text))
     {
         printf("%d: can function declaration inside record is mandatory: %s\n", line_number, cur_token.text);
@@ -1590,7 +1590,7 @@ void rec_member_var_declaration(int type_index)
     //consume datatype
     if(check_cur_token(INT)
     || check_cur_token(CHAR)
-    || check_cur_token(IDENT))
+    || check_cur_token(IDENT) && types_contains(cur_token.text))
     {
         consume_cur_token(); // consumes type
     }
@@ -1648,9 +1648,7 @@ void mustvar_type_declaration(int type_index)
     strcpy(types[type_index].func_type, cur_token.text);
 
     //consume func type
-    if(check_cur_token(INT)
-    || check_cur_token(CHAR)
-    || check_cur_token(IDENT))
+    if(check_cur_token(IDENT)) //int and char can't be there after "must" keyword. only ident is possible.
     {
         consume_cur_token(); // consumes func type
     }
@@ -1756,7 +1754,7 @@ void global_ref_declaration()
     //consume ptr val type
     if(check_cur_token(INT)
     || check_cur_token(CHAR)
-    || check_cur_token(IDENT))
+    || check_cur_token(IDENT)) //don't check whether value datatype exists, similar to type declaration for pointers.
     {
         consume_cur_token(); // consumes ptr val type
     }
@@ -1823,7 +1821,7 @@ void function_declaration()
         //consume datatype
         if(check_cur_token(INT)
         || check_cur_token(CHAR)
-        || check_cur_token(IDENT))
+        || check_cur_token(IDENT) && types_contains(cur_token.text))
         {
             consume_cur_token(); // consumes type
         }
@@ -1972,7 +1970,7 @@ void global_must_declaration()
         //consume datatype
         if(check_cur_token(INT)
         || check_cur_token(CHAR)
-        || check_cur_token(IDENT))
+        || check_cur_token(IDENT) && types_contains(cur_token.text))
         {
             consume_cur_token(); // consumes type
         }
@@ -2040,10 +2038,10 @@ void global_must_declaration()
     nl(); // consumes NEWLINE
 }
 
-//primary ::= intlit | charlit | accessor
-//          | accessor_lval ".." mccall
-//          | must_accessor_lval "::" pcall
+//primary ::= intlit | charlit | accessor_lval
 //          | fcall | "(" expression ")"
+//          | rec_accessor_lval ".." mccall
+//          | must_accessor_lval "::" pcall
 int primary(int fi)
 {
     int ti;
@@ -2072,6 +2070,7 @@ int primary(int fi)
 
         consume_cur_token(); // consumes CHARLIT
     }
+    //not fcall but an accessor_lval
     else if ( check_cur_token(IDENT)
               && (symbols_contains(cur_token.text)
                  || params_contains(fi, cur_token.text)
@@ -2221,11 +2220,12 @@ int rec_accessor_lval(int fi)
 // accessor_lval ::= varname {member}
 
 //this is mainly for lhs.
-//this returns variable type
-//and loads variable address.
+//this function returns variable's type
+//and loads variable's address in ax.
 
-//this is also called from primary used by expression
-//primary loads value of variable from its loaded address.
+//this is also called from primary() used by expression()
+//primary() loads value of variable,
+//after accessor_lval() loads variable's address at ax.
 int accessor_lval(int fi) //function index
 {
     int ti; //type index
@@ -2533,7 +2533,7 @@ int member(int fi, int pti) //pti=parent type index
 //it returns its type's ptr-value-type!
 
 //again it doesn't load addr of pointed object,
-//it loads the addr of the pointer itself!
+//it only loads the addr of the pointer itself!
 
 //this ensures accessor is a ptr
 int ptr_accessor_lval(int fi)

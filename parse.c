@@ -918,7 +918,7 @@ void primvardecl(int fi)
 }
 
 /*
-statement ::= "print" (chararr_accessor_lval | accessor | strlit ) nl
+statement ::= "print" (chararr_accessor_lval | accessor_lval | strlit ) nl
             | "input" accessor_lval nl
             | accessor_lval "=" expression nl
             | "poly" must_accessor_lval "=" rec_accessor_lval nl
@@ -938,7 +938,7 @@ void statement(int fi)
 {
     // Check the first token to see what kind of statement this is.
 
-    // "print" (chararr_accessor_lval | accessor | strlit ) nl
+    // "print" (chararr_accessor_lval | accessor_lval | strlit ) nl
     if (check_cur_token(PRINT))
     {
         ir_emit_code_line(cur_token.text);
@@ -1302,7 +1302,12 @@ void statement(int fi)
 
             consume_cur_token(); // consumes typename
         }
-        else if (check_cur_token(IDENT)) //this is for testing purpose when new is not there
+        //TODO: this is for testing purpose only
+        //gwd language doesn't encourage pointer to a variable
+        //it only allows pointer to anonymous variables of heap
+        //so, this pointer to a variable case helps int testing
+        //pointers of gwd language when memory manager is absent
+        else if (check_cur_token(IDENT)) 
         {
             ti_2 = accessor_lval(fi); //consumes own tokens
 
@@ -1326,6 +1331,7 @@ void statement(int fi)
         nl(); // consumes NEWLINE
     }
     // "move" ptr_accessor_lval "=" ptr_accessor_lval nl
+    //TODO: gwd language encourages rhs to become null after move
     else if (check_cur_token(MOVE))
     {
         ir_emit_code_line(cur_token.text);
@@ -1358,6 +1364,7 @@ void statement(int fi)
         nl(); // consumes NEWLINE
     }
     // "free" ptr_accessor_lval nl
+    //TODO: gwd language encourages pointer to become null after free
     else if (check_cur_token(FREE))
     {
         ir_emit_code_line(cur_token.text);

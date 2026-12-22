@@ -113,13 +113,12 @@ void print_reg()
     if(sp<MEM_SIZE)
         printf("mem[sp]=%d ", *((int*)&mem[sp]));
 
-    if(ax == *((int*)&mem[sp]))
+    if(ax == *((int*)&mem[sp])) //print only mem[ax] because ax == mem[sp]
     {
-        //print once
         if(ax>=TEXT_SIZE && ax<TEXT_SIZE+DATA_SIZE)
             printf("mem[%d]=%d ", ax, *((int*)&mem[ax]));
     }
-    else
+    else //print both mem[ax] and mem[mem[sp]]
     {
         if(ax>=TEXT_SIZE && ax<TEXT_SIZE+DATA_SIZE)
             printf("mem[%d]=%d ", ax, *((int*)&mem[ax]));

@@ -23,7 +23,7 @@ int main(int argc, char*argv[])
     {
         printf("No input .gwd file.\n");
         printf("\n");
-        printf("Usage: goodc.exe <sourcefile>.gwd [<mm>.gwd]\n");
+        printf("Usage: gwd.exe <sourcefile>.gwd [<mm>.gwd]\n");
         printf("If you use new and free in <sourcefile>.gwd,\n");
         printf("then supply your memory manager file <mm>.gwd\n");
         exit(1);
@@ -121,6 +121,7 @@ int main(int argc, char*argv[])
                 if (buffer == NULL)
                 {
                     printf("Memory allocation failed.\n");
+                    fclose(mm_fp);
                     fclose(fp);
                     exit(1);
                 }
