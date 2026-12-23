@@ -65,6 +65,7 @@ fdef heap_new(int size)
     #how many free blocks i got
     int got_blocks
     got_blocks=0
+    
     #start index of found free block
     int found_free_index
     found_free_index=0
@@ -120,11 +121,8 @@ fdef heap_new(int size)
 
         #make rest free
         i = found_free_index + blockneed
-        if i < 375 then
-            if heap_bitmap[i] == 'g' then
-                heap_bitmap[i] = 'f'
-            else
-            endif
+        if i < 375 & heap_bitmap[i] == 'g' then
+            heap_bitmap[i] = 'f'
         else
         endif
 
@@ -166,26 +164,26 @@ fdef heap_free(int addr)
     #print "tofree_index"
     #print tofree_index
 
-    #if user provided addr is aligned to 64
-    if (tofree_index*64)+16000 == addr then
+    #if user provided addr is within limits and aligned to 64
+    if tofree_index >= start_index & tofree_index < 375 & (tofree_index*64)+16000 == addr then
 
         #if addr is truly allocated
         if heap_bitmap[tofree_index] == 'a' then
 
-            #change header and merge left
+            #change header and merge left (if free)
             if tofree_index > start_index then
                 i = tofree_index - 1
                 if heap_bitmap[i] == 'a' then
-                    heap_bitmap[tofree_index] = 'f'
+                    heap_bitmap[tofree_index] = 'f' #left not free, can't merge, so just change header
                 else
                 if heap_bitmap[i] == 'b' then
-                    heap_bitmap[tofree_index] = 'f'
+                    heap_bitmap[tofree_index] = 'f' #left not free, can't merge, so just change header
                 else
                 if heap_bitmap[i] == 'f' then
-                    heap_bitmap[tofree_index] = 'g'
+                    heap_bitmap[tofree_index] = 'g' #left free, can merge, change header accordingly
                 else
                 if heap_bitmap[i] == 'g' then
-                    heap_bitmap[tofree_index] = 'g'
+                    heap_bitmap[tofree_index] = 'g' #left free, can merge, change header accordingly
                 else
                 endif
                 endif
@@ -200,12 +198,10 @@ fdef heap_free(int addr)
             else
             endif
 
-            #tofree_index < start_index doesn't arise
-            #if we see outer if condition, but we can't be sure.
-            #for the time being lets assume it is so
-            #because that is just a safty check for input validity
+            #tofree_index < start_index case doesn't arise at all.
+            #our safty check (outer most if) for input validity makes it sure.
 
-            #change continuation and merge right
+            #change continuation and merge right (if free)
             done = 0
             i = tofree_index + 1
             while i < 375 repeat
@@ -217,7 +213,7 @@ fdef heap_free(int addr)
                         if heap_bitmap[i] == 'f' then
                             heap_bitmap[i] = 'g'
                         else
-                        #if heap_bitmap[i] == 'g' then
+                        #if heap_bitmap[i] == 'g' then #nothing needs to be done
                             #heap_bitmap[i] = 'g'
                         #else
                         #endif
